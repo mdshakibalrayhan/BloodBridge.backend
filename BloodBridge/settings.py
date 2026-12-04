@@ -23,8 +23,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Security
 SECRET_KEY = env("DB_SECRET_KEY")
-DEBUG = True
-ALLOWED_HOSTS = ["*"]
+DEBUG = False
+ALLOWED_HOSTS = ["bloodbridge-backend-31a2.onrender.com"]
 
 # CORS Settings (Corrected)
 CORS_ALLOW_ALL_ORIGINS = False  # More secure than True
@@ -46,9 +46,10 @@ CORS_ALLOW_HEADERS = ["Authorization", "Content-Type", "X-CSRFToken"]
 
 # Database (Using PostgreSQL on Render)
 DATABASES = {
-    "default": dj_database_url.config(
-        default="postgresql://bloodbridge_user:EZg3I1jXIrnI6ZzPLqVaXVvKZ8QZSVlJ@dpg-cuds8a56l47c73aiiti0-a.oregon-postgres.render.com/bloodbridge",
-    )
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
 }
 
 # Middleware (CORS must be at the top)
