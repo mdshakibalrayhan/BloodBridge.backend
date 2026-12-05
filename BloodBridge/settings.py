@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env("DB_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = [
-    "bloodbridge-backend-31a2.onrender.com",
+    "bloodbridgebackend.onrender.com",
     "bloodbridge-backend-31a2.onrender.com"
     ]
 
