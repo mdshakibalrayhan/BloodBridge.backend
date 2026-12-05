@@ -24,7 +24,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Security
 SECRET_KEY = env("DB_SECRET_KEY")
 DEBUG = False
-ALLOWED_HOSTS = ["bloodbridge-backend-31a2.onrender.com"]
+ALLOWED_HOSTS = [
+    "bloodbridge-backend-31a2.onrender.com",
+    "bloodbridge-backend-31a2.onrender.com"
+    ]
 
 # CORS Settings (Corrected)
 CORS_ALLOW_ALL_ORIGINS = False  # More secure than True
