@@ -17,6 +17,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
+import resend
+from django.conf import settings
 # Create your views here.
 
 class UserAccountViewset(viewsets.ModelViewSet):
@@ -27,27 +29,53 @@ class UserAccountViewset(viewsets.ModelViewSet):
 class UserregistrationAPIView(APIView):
     serializer_class = RegistrationSerializer
     
-    def post(self,request):
-        serializer = self.serializer_class(data=request.data)
+def post(self, request):
+    serializer = self.serializer_class(data=request.data)
 
-        if serializer.is_valid():
-            user = serializer.save()
-            print(user)
-            token = default_token_generator.make_token(user)
-            print(token)
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            print(uid)
+    if serializer.is_valid():
+        user = serializer.save()
 
-            confirm_link = f"{SITE_URL}/account/active/{uid}/{token}"
-            email_subject = "Confim Your Email"
-            email_body = render_to_string('confirm_email.html',{'confirm_link':confirm_link})
-            email = EmailMultiAlternatives(email_subject,'',to={user.email})
-            email.attach_alternative(email_body,'text/html')
-            email.send()
-            return Response("check your mail for confirmation.")
-            
-        return Response(serializer.errors)
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
 
+        confirm_link = f"{SITE_URL}/account/active/{uid}/{token}"
+
+        email_subject = "Confirm Your Email"
+        email_body = render_to_string(
+            'confirm_email.html',
+            {'confirm_link': confirm_link}
+        )
+
+        # Send confirmation email using Resend
+        try:
+            resend.api_key = settings.RESEND_API_KEY
+
+            email_response = resend.Emails.send({
+                "from": "BloodBridge <onboarding@resend.dev>",
+                "to": [user.email],
+                "subject": email_subject,
+                "html": email_body,
+            })
+
+            print("Resend response:", email_response)
+
+            return Response(
+                {"message": "Registration successful. Check your email for confirmation."},
+                status=201
+            )
+
+        except Exception as e:
+            print("Email sending failed:", str(e))
+
+            return Response(
+                {
+                    "message": "Registration successful, but confirmation email could not be sent.",
+                    "error": str(e)
+                },
+                status=500
+            )
+
+    return Response(serializer.errors, status=400)
 def Activate(request,uid64,token):
     try:
         uid = urlsafe_base64_decode(uid64).decode()
