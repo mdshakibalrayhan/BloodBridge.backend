@@ -44,7 +44,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://mdshakibalrayhan.github.io",  
     "https://bloodbridgebackend.onrender.com",
 ]
-SITE_URL = "bloodbridgebackend.onrender.com"
+SITE_URL = "https://bloodbridgebackend.onrender.com"
 
 CORS_ALLOW_CREDENTIALS = True  
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
