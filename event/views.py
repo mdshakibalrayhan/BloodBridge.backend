@@ -14,17 +14,31 @@ from django.utils.decorators import method_decorator
 # Create your views here.
 
 class AddEventSerializerViewset(APIView):
-    queryset = models.AllEvent.objects.filter(status='running')
     serializer_class = serializers.AllEventSerializer
-    def post(self,request):
+
+    def post(self, request):
         serializer = self.serializer_class(data=request.data)
 
         if serializer.is_valid():
-            
-            data = serializer.save(creator=UserAccount.objects.get(user_account=request.user))
-            print(data)
-            
-        return Response(serializer.errors)
+            try:
+                creator = UserAccount.objects.get(
+                    user_account=request.user
+                )
+
+                event = serializer.save(creator=creator)
+
+                return Response(
+                    serializers.AllEventSerializer(event).data,
+                    status=201
+                )
+
+            except UserAccount.DoesNotExist:
+                return Response(
+                    {"error": "User account not found."},
+                    status=404
+                )
+
+        return Response(serializer.errors, status=400)
 
 class FilterEvents(filters.BaseFilterBackend):
     def filter_queryset(self, request, queryset, view):
