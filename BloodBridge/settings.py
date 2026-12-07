@@ -25,9 +25,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env("DB_SECRET_KEY")
 DEBUG = False
 ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
     "bloodbridgebackend.onrender.com",
-    "bloodbridge-backend-31a2.onrender.com"
-    ]
+    "bloodbridge-backend-31a2.onrender.com",
+]
 
 # CORS Settings (Corrected)
 CORS_ALLOW_ALL_ORIGINS = False  # More secure than True
@@ -40,8 +42,9 @@ CSRF_TRUSTED_ORIGINS = [
     "https://bloodbridge-backend-31a2.onrender.com",
     "http://127.0.0.1:5500",# Keep local frontend if needed
     "https://mdshakibalrayhan.github.io",  
+    "bloodbridgebackend.onrender.com",
 ]
-SITE_URL = "https://bloodbridge-backend-31a2.onrender.com"
+SITE_URL = "bloodbridgebackend.onrender.com"
 
 CORS_ALLOW_CREDENTIALS = True  
 CORS_ALLOW_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
