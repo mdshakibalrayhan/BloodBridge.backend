@@ -63,7 +63,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
             email=email
         )
         user.set_password(password)
-        user.is_active = False 
+        user.is_active = True
         user.save()
 
         
