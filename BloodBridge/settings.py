@@ -42,7 +42,7 @@ CSRF_TRUSTED_ORIGINS = [
     "https://bloodbridge-backend-31a2.onrender.com",
     "http://127.0.0.1:5500",# Keep local frontend if needed
     "https://mdshakibalrayhan.github.io",  
-    "bloodbridgebackend.onrender.com",
+    "https://bloodbridgebackend.onrender.com",
 ]
 SITE_URL = "bloodbridgebackend.onrender.com"
 
