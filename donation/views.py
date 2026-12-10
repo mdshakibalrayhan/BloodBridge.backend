@@ -1,3 +1,4 @@
+import logging
 from django.shortcuts import render, get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -11,6 +12,7 @@ from .models import Donation
 from account.models import UserAccount
 from user_profile.models import UserProfiles
 
+logger = logging.getLogger(__name__)
 class DonationSerializerViewset(APIView):
     """
     Handles listing and creating donation requests.
@@ -73,10 +75,6 @@ class RequestOfSpecificEvent(APIView):
 
 
 class UpdateRequest(APIView):
-    """
-    Handles updating the status of a donation request.
-    """
-    
     def get(self, request, pk):
         request_instance = get_object_or_404(Donation, pk=pk)
         serializer = serializers.AllDonationSerializer(request_instance)
@@ -85,24 +83,43 @@ class UpdateRequest(APIView):
     def patch(self, request, pk):
         request_instance = get_object_or_404(Donation, pk=pk)
 
-        # Update request status
-        request_instance.request_status = True  
-        
-        # Send email notification
-        email_subject = "Your Donation Request Has Been Accepted"
-        email_body = render_to_string('admin_email.html', {
-            'user': request_instance.donor,
-            'event': request_instance.event
-        })
-        
-        email = EmailMultiAlternatives(email_subject, '', to=[request_instance.donor.user_account.email])
-        email.attach_alternative(email_body, "text/html")
-        email.send()
+        # Accept the donation request first
+        request_instance.request_status = True
+        request_instance.save(update_fields=["request_status"])
 
-        # Update the user's last donation date
-        user_profile = get_object_or_404(UserProfiles, user=request_instance.donor)
-        user_profile.last_donation_date = request_instance.event.time
-        user_profile.save()
+        # Update donor profile if it exists
+        user_profile = UserProfiles.objects.filter(
+            user=request_instance.donor
+        ).first()
 
-        request_instance.save()
-        return Response({"message": "Request accepted"}, status=status.HTTP_200_OK)
+        if user_profile:
+            user_profile.last_donation_date = request_instance.event.time
+            user_profile.save(update_fields=["last_donation_date"])
+
+        # Send email without breaking the acceptance process
+        email_sent = False
+
+        try:
+            email_subject = "Your Donation Request Has Been Accepted"
+
+            email_body = render_to_string("admin_email.html", {
+                "user": request_instance.donor,
+                "event": request_instance.event
+            })
+
+            email = EmailMultiAlternatives(
+                email_subject,
+                "",
+                to=[request_instance.donor.user_account.email]
+            )
+
+            email.attach_alternative(email_body, "text/html")
+            email_sent = bool(email.send())
+
+        except Exception:
+            logger.exception("Donation acceptance email failed.")
+
+        return Response({
+            "message": "Request accepted",
+            "email_sent": email_sent
+        }, status=status.HTTP_200_OK)
